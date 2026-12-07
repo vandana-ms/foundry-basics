@@ -1,12 +1,3 @@
----
-lab:
-  title: Create a generative AI app that uses tools
-  description: Learn how to use tools to extend the capabilities of a model.
-  level: 300
-  duration: 30
-  islab: true
-  status: 'released'
----
 
 # Create a generative AI app that uses tools
 
