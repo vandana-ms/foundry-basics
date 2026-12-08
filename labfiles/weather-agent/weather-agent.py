@@ -23,14 +23,38 @@ with (
         allow_preview=True,
     ) as project_client,
 ):
-    # Bind the OpenAI client to the existing agent endpoint.
-    openai_client = project_client.get_openai_client(agent_name=agent_name)
-
-    # GitHub Copilot preview agents require a conversation for every Responses turn.
-    conversation = openai_client.conversations.create()
-    response = openai_client.responses.create(
-        conversation=conversation.id,
-        input=[{"role": "user", "content": user_message}],
+    openai_client = project_client.get_openai_client(
+        agent_name=agent_name
     )
 
-    print(f"Response output: {response.output_text}")
+    conversation = openai_client.conversations.create()
+
+    print("Chat with WeatherAgent. Type 'quit' to exit.")
+
+    while True:
+        user_message = input("\nYou: ").strip()
+
+        if user_message.lower() in ("quit", "exit"):
+            break
+
+        if not user_message:
+            continue
+
+        response = openai_client.responses.create(
+            conversation=conversation.id,
+            input=[
+                {
+                    "role": "user",
+                    "content": user_message,
+                }
+            ],
+        )
+
+        if response.status == "failed":
+            print(f"\nAgent request failed: {response.error}")
+            break
+
+        print(f"\nAgent: {response.output_text}")
+
+        if response.status == "incomplete":
+            print(f"Response incomplete: {response.incomplete_details}")
